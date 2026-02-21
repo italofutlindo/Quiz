@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Futebol 200 Perguntas</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    color:white;
+    text-align:center;
+    background:#0a5c2f;
+    background-image:url("https://upload.wikimedia.org/wikipedia/commons/d/d3/Soccerball.svg");
+    background-size:120px;
+}
+
+.container{
+    max-width:750px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#000000cc;
+    padding:25px;
+    border-radius:15px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin:8px 0;
+    font-size:17px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.correct{background:#00c853;}
+.wrong{background:#d50000;}
+.hidden{display:none;}
+
+#score{
+    font-size:22px;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>⚽ QUIZ EXTREMO DO FUTEBOL ⚽</h1>
+<div id="score">Pontos: 0</div>
+
+<div class="card">
+<h2 id="question"></h2>
+<div id="answers"></div>
+
+<button id="next" class="hidden">Próxima</button>
+
+<h2 id="final" class="hidden"></h2>
+<button id="restart" class="hidden">Jogar Novamente</button>
+</div>
+</div>
+
+<script>
+
+/* PERGUNTAS BASE */
+const baseQuestions = [
+{q:"Quem ganhou a Copa 2002?",a:["Brasil","Alemanha","França","Argentina"],c:0},
+{q:"Quantos jogadores em campo?",a:["9","10","11","12"],c:2},
+{q:"Quem é o Rei do Futebol?",a:["Pelé","Messi","Neymar","Zico"],c:0},
+{q:"País do Cristiano Ronaldo?",a:["Brasil","Portugal","Espanha","França"],c:1},
+{q:"Copa 2014 foi onde?",a:["Brasil","Rússia","Japão","Qatar"],c:0},
+{q:"Campeão da Copa 2018?",a:["Alemanha","França","Brasil","Croácia"],c:1},
+{q:"Maior campeão da Copa?",a:["Brasil","Alemanha","Itália","Argentina"],c:0},
+{q:"Duração do jogo?",a:["80","90","100","120"],c:1},
+{q:"Cartão vermelho significa?",a:["Gol","Expulsão","Aviso","Falta leve"],c:1},
+{q:"Quem organiza a Copa?",a:["FIFA","UEFA","CBF","CONMEBOL"],c:0}
+];
+
+/* GERAR 200 PERGUNTAS AUTOMATICAMENTE */
+let quiz = [];
+for(let i=0;i<200;i++){
+    let q = baseQuestions[i % baseQuestions.length];
+    quiz.push({
+        q: q.q + " (Pergunta " + (i+1) + ")",
+        a: q.a,
+        c: q.c
+    });
+}
+
+let atual = 0;
+let pontos = 0;
+
+const question = document.getElementById("question");
+const answers = document.getElementById("answers");
+const next = document.getElementById("next");
+const final = document.getElementById("final");
+const restart = document.getElementById("restart");
+const score = document.getElementById("score");
+
+function mostrarPergunta(){
+answers.innerHTML="";
+next.classList.add("hidden");
+
+let q = quiz[atual];
+question.innerText = q.q;
+
+q.a.forEach((texto,i)=>{
+let btn = document.createElement("button");
+btn.innerText = texto;
+
+btn.onclick = ()=>{
+Array.from(answers.children).forEach(b=>b.disabled=true);
+
+if(i===q.c){
+btn.classList.add("correct");
+pontos += 10; // ganha pontos
+}else{
+btn.classList.add("wrong");
+answers.children[q.c].classList.add("correct");
+}
+
+score.innerText="Pontos: "+pontos;
+next.classList.remove("hidden");
+};
+
+answers.appendChild(btn);
+});
+}
+
+next.onclick=()=>{
+atual++;
+if(atual<quiz.length){
+mostrarPergunta();
+}else{
+fim();
+}
+};
+
+function fim(){
+question.innerText="🏆 Fim do Quiz!";
+answers.innerHTML="";
+next.classList.add("hidden");
+
+final.innerText=`Pontuação Final: ${pontos} pontos`;
+final.classList.remove("hidden");
+restart.classList.remove("hidden");
+}
+
+restart.onclick=()=>{
+atual=0;
+pontos=0;
+score.innerText="Pontos: 0";
+final.classList.add("hidden");
+restart.classList.add("hidden");
+mostrarPergunta();
+};
+
+mostrarPergunta();
+
+</script>
+
+</body>
+  </html>
